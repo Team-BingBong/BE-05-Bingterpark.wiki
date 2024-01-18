@@ -3,7 +3,7 @@
 + [백로그 & 데이터베이스](https://github.com/Team-BingBong/BE-05-Bingterpark/wiki/Backlog-&-Database)
 
 ## 🛠️기술 공유
-+ 예매
++ [예매](https://github.com/Team-BingBong/BE-05-Bingterpark/wiki/%EC%98%88%EB%A7%A4)
 + 공연
 + 회원
 
