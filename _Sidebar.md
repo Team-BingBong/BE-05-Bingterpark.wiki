@@ -1,6 +1,6 @@
 ## 🐽빙터파크’s Strategy
 + [Git Convention](https://github.com/Team-BingBong/BE-05-Bingterpark/wiki/%EC%BB%A4%EB%B0%8B-%EC%BB%A8%EB%B2%A4%EC%85%98-&-%EA%B9%83%ED%94%8C%EB%A1%9C%EC%9A%B0)
-+ [백로그 & 데이터베이스](https://github.com/Team-BingBong/BE-05-Bingterpark/wiki/Backlog-&-Database)
++ [유저스토리 & ERD](https://github.com/Team-BingBong/BE-05-Bingterpark/wiki/Backlog-&-Database)
 + [멀티 모듈 구조](https://github.com/Team-BingBong/BE-05-Bingterpark/wiki/멀티모듈-구조)
 
 ## 🛠️기술 공유
