@@ -4,7 +4,7 @@
 
 ## 🛠️기술 공유
 + [예매](https://github.com/Team-BingBong/BE-05-Bingterpark/wiki/%EC%98%88%EB%A7%A4)
-+ 공연
++ [공연](https://github.com/Team-BingBong/BE-05-Bingterpark/wiki/%EA%B3%B5%EC%97%B0)
 + 회원
 
 ## 🚨트러블 슈팅
