@@ -95,21 +95,43 @@
 
 ![image](https://github.com/Team-BingBong/BE-05-Bingterpark/assets/77001047/228040aa-17ea-4c3d-b136-653a33786afd)
 
-이 외에도 예매 생성후 별도로 이탈 처리를 위한 api를 타지 않은 경우 및 자정까지 결제되지 않은 예매의 좌석 release를 위해 별도로 배치도 사용하고 있다.
+이 외에도 예매 생성후 별도로 이탈 처리를 위한 api를 타지 않은 경우 및 자정까지 결제되지 않은 예매의 좌석 release를 위해 별도로 상태를 bulk update 해주는 배치도 사용하고 있다.
 
-## 성능 테스트
+<aside>
+<b>배치 코드</b>
 
-사실 현재와 같이 서버 리소스가 정해지지 않은 상황, 구체적인 목표가 없는 상황에서 성능 테스트는 무의미할 수 있다!
+```java
+@Transactional
+	@Override
+	public RepeatStatus execute(StepContribution contribution, ChunkContext chunkContext) throws Exception {
+		List<Ticket> tickets = ticketRepository.findAll(LocalDateTime.now(), BookingStatus.WAITING_FOR_PAYMENT);
+		ticketRepository.updateSeatStatusBulk(EventSeatStatus.AVAILABLE, tickets.stream().map(Ticket::getId).toList());
+		return RepeatStatus.FINISHED;
+	}
+```
 
-서버 리소스의 비용적인 부분과 엮어서 비교라도 해보자
+</aside>
 
-- 바로 좌석 목록 조회 요청 찌를 경우 최대 몇 개의 요청까지 가능한지?
-- 대기열은 진입은 최대 몇 개의 요청까지 가능한지?
+## 시연 영상
+참고) 테스트를 위해 참가열 큐 사이즈를 2로 설정했다.
 
-작성 중!!
+### 1. 좌석 선택
+
+![좌석2](https://github.com/Team-BingBong/BE-05-Bingterpark/assets/77001047/43a997fe-143f-41f4-a871-c355940e9525)
++ 현재 4개의 브라우저가 예매를 시도하고 있다. 이때, 참가열 큐 사이즈=2 이므로 두 개의 브라우저만 좌석을 조회할 수 있다.
++ 하단의 두 브라우저는 대기열에서 대기하며 1초에 한 번씩 대기 순서 조회 요청을 보내고 있다.
++ 동시성 처리를 위해 Redis로 낙관적 락을 구현해서 좌석 선점 처리를 해주고 있다. 그래서 한 브라우저가 선점한 좌석은 다른 브라우저에서 접근할 수 없다.
+
+### 2. 예매 생성 후 참가열 세션 정보 제거
+
+![-Clipchamp-ezgif com-video-to-gif-converter (1)](https://github.com/Team-BingBong/BE-05-Bingterpark/assets/77001047/e46f87f3-1d20-48d2-be38-ed03bb792f76)
++ 좌석 선택 후 회차 정보, 구매자 정보, 수령 방법 등을 입력하고 `다음` 버튼을 클릭하면 예매 주문정보가 생성된다. 이때, 해당 세션은 참가열에서 제거된다.
++ 참가열에 자리가 생겨 왼쪽 하단 브라우저는 참가열에 입장하고, 오른쪽 하단의 브라우저는 대기 순서가 1로 변하였다.
++ 왼쪽 상단 브라우저에서 결제를 완료하면 최종적으로 예매가 완료된다.
 
 ## 현재 설계 단점
 
 - 사용자가 몰리지 않는 경우에도 무조건 대기열 거쳐야 한다.
 - 대기열 서비스가 전반적으로 Redis에 의존하고 있기 때문에, 만약 Redis 서버가 다운되면 정상적으로 동작할 수 없다.
 - 요청수가 많아질 수록 Redis 성능이 저하된다.
+
